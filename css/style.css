@@ -1,0 +1,276 @@
+/* ===== Reset & variables ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  /* 鏡片半徑與雙圓間距(sep = 每個圓心偏離中線的距離) */
+  --lens-r: min(36vmin, 30vw);
+  --sep: calc(var(--lens-r) * 0.55);
+  --ink: #2c2a26;
+  --paper: #f6f2e9;
+}
+
+html, body { height: 100%; }
+
+body {
+  background: #050505;
+  color: var(--paper);
+  font-family: "Noto Serif TC", "PingFang TC", serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* ===== 望遠鏡視窗:雙圓遮罩 ===== */
+.viewport {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  /* 暗角做在 mask 的 alpha 漸層上:多層 mask 相加合成,
+     交疊區因另一個圓的 alpha=1 而保持通透,不會出現 Venn 圖暗區 */
+  -webkit-mask-image:
+    radial-gradient(circle var(--lens-r) at calc(50% - var(--sep)) 50%,
+      #000 calc(var(--lens-r) * 0.78), transparent var(--lens-r)),
+    radial-gradient(circle var(--lens-r) at calc(50% + var(--sep)) 50%,
+      #000 calc(var(--lens-r) * 0.78), transparent var(--lens-r));
+  mask-image:
+    radial-gradient(circle var(--lens-r) at calc(50% - var(--sep)) 50%,
+      #000 calc(var(--lens-r) * 0.78), transparent var(--lens-r)),
+    radial-gradient(circle var(--lens-r) at calc(50% + var(--sep)) 50%,
+      #000 calc(var(--lens-r) * 0.78), transparent var(--lens-r));
+}
+
+body.ready .viewport { opacity: 1; }
+
+/* ===== 世界:比視窗大,留視差移動的空間 ===== */
+.world {
+  position: absolute;
+  inset: 0;
+  /* 開場對焦:由模糊轉清晰 */
+  filter: blur(14px);
+  transition:
+    filter 2.4s ease 0.4s,
+    transform 1.15s cubic-bezier(0.22, 0.9, 0.3, 1);
+  background:
+    linear-gradient(180deg,
+      #1d2a44 0%, #3a4666 30%, #8a6a78 55%, #d99a72 75%, #e8b27e 100%);
+}
+
+body.ready .world { filter: blur(0); }
+
+.layer {
+  position: absolute;
+  left: -18%;
+  top: -14%;
+  width: 136%;
+  height: 128%;
+  will-change: transform;
+}
+
+/* ===== 遠景 ===== */
+.sun {
+  position: absolute;
+  left: 47%;
+  top: 56%;
+  width: 11vmin;
+  height: 11vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f7d9a8 0%, #eebb83 60%, transparent 72%);
+  box-shadow: 0 0 18vmin 6vmin rgba(238, 187, 131, 0.35);
+}
+
+.cloud {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(26px);
+}
+
+.c1 { left: 12%; top: 28%; width: 34vmin; height: 9vmin;  background: rgba(244, 226, 216, 0.5); }
+.c2 { left: 58%; top: 20%; width: 44vmin; height: 11vmin; background: rgba(214, 192, 196, 0.45); }
+.c3 { left: 30%; top: 64%; width: 56vmin; height: 12vmin; background: rgba(241, 200, 160, 0.5); }
+
+/* ===== 中景 ===== */
+.balloon {
+  position: absolute;
+  left: 56%;
+  top: 24%;
+  width: 7vmin;
+  animation: drift 9s ease-in-out infinite alternate;
+}
+
+.bird { position: absolute; width: 2.6vmin; opacity: 0.85; }
+.b1 { left: 36%; top: 30%; animation: drift 7s ease-in-out infinite alternate; }
+.b2 { left: 41%; top: 33%; width: 1.9vmin; animation: drift 8s ease-in-out infinite alternate-reverse; }
+
+.plane {
+  position: absolute;
+  left: 22%;
+  top: 52%;
+  width: 5vmin;
+  transform: rotate(-8deg);
+  animation: drift 11s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from { translate: 0 0; }
+  to   { translate: 1.6vmin -1.2vmin; }
+}
+
+/* ===== 內容卡片 ===== */
+.card {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%) rotate(var(--tilt));
+  width: clamp(170px, 21vmin, 240px);
+  padding: 1.1em 1.25em 1.2em;
+  background: rgba(248, 244, 235, 0.94);
+  color: var(--ink);
+  border-radius: 10px;
+  box-shadow:
+    0 24px 50px rgba(10, 8, 20, 0.45),
+    0 2px 6px rgba(10, 8, 20, 0.3);
+  cursor: pointer;
+  transition: box-shadow 0.5s ease, translate 0.5s ease, opacity 0.8s ease;
+}
+
+.card:hover { translate: 0 -4px; }
+
+.card-kicker {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.32em;
+  color: #9a8d76;
+}
+
+.card h2 {
+  font-weight: 400;
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  margin-top: 0.35em;
+}
+
+.card-sub {
+  font-weight: 300;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: #6f675a;
+  margin-top: 0.4em;
+}
+
+/* 細節:拉近後才展開 */
+.card-detail {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.9s ease, opacity 0.9s ease 0.15s;
+  font-size: 0.74rem;
+  font-weight: 300;
+  line-height: 1.9;
+  color: #4d463b;
+}
+
+.card-detail a {
+  color: #b3402a;
+  text-decoration: none;
+  letter-spacing: 0.1em;
+}
+
+.card.active .card-detail {
+  max-height: 12em;
+  opacity: 1;
+  margin-top: 0.7em;
+  border-top: 1px solid rgba(44, 42, 38, 0.15);
+  padding-top: 0.7em;
+}
+
+/* 拉近時:目標清晰,其他目標退場 */
+.world.zoomed .card { cursor: zoom-out; }
+.world.zoomed .card:not(.active) { opacity: 0.25; }
+
+/* ===== 前景雲絮 ===== */
+.fg1 { left: -4%; top: 74%; width: 70vmin; height: 16vmin; background: rgba(30, 26, 40, 0.5);  filter: blur(34px); }
+.fg2 { left: 62%; top: 6%;  width: 60vmin; height: 14vmin; background: rgba(36, 30, 46, 0.42); filter: blur(38px); }
+
+/* ===== 鏡筒:鏡緣暗角 ===== */
+.lens {
+  position: fixed;
+  top: 50%;
+  width: calc(var(--lens-r) * 2);
+  height: calc(var(--lens-r) * 2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.lens-left  { left: calc(50% - var(--sep)); }
+.lens-right { left: calc(50% + var(--sep)); }
+
+/* 右鏡十字線 */
+.reticle {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0.22;
+  background:
+    linear-gradient(#f6f2e9, #f6f2e9) center / 1px 38% no-repeat,
+    linear-gradient(#f6f2e9, #f6f2e9) center / 38% 1px no-repeat;
+}
+
+.reticle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18%;
+  height: 18%;
+  border: 1px solid #f6f2e9;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ===== HUD ===== */
+.wordmark {
+  position: fixed;
+  top: 2rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.55em;
+  padding-left: 0.55em;
+  color: rgba(246, 242, 233, 0.55);
+}
+
+.hud {
+  position: fixed;
+  bottom: 1.8rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.mag {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.18em;
+  color: rgba(246, 242, 233, 0.9);
+}
+
+.hint {
+  margin-top: 0.4rem;
+  font-weight: 200;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  color: rgba(246, 242, 233, 0.45);
+  transition: opacity 1.2s ease;
+}
+
+body.zoomed .hint { opacity: 0; }
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  .world, .viewport { transition: none; filter: none; }
+  .balloon, .bird, .plane { animation: none; }
+}

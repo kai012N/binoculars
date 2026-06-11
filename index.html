@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jason — Observatory 觀測站</title>
+  <meta name="description" content="透過雙筒望遠鏡,看 Jason 的世界。移動視線探索,點擊目標拉近。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Noto+Serif+TC:wght@200;300;400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 望遠鏡視窗:場景只在兩個圓內可見 -->
+  <div class="viewport" id="viewport">
+    <div class="world" id="world">
+      <!-- 遠景:暮色天空、太陽、遠雲 -->
+      <div class="layer" data-depth="0.12">
+        <div class="sun"></div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="cloud c3"></div>
+      </div>
+
+      <!-- 中景:熱氣球、紙飛機、飛鳥 -->
+      <div class="layer" data-depth="0.35">
+        <svg class="balloon" viewBox="0 0 48 70" aria-hidden="true">
+          <ellipse cx="24" cy="22" rx="20" ry="22" fill="#b3402a" />
+          <ellipse cx="24" cy="22" rx="9" ry="22" fill="#cf6b4f" />
+          <path d="M14 40 L21 56 M34 40 L27 56" stroke="#5a4632" stroke-width="1.4" />
+          <rect x="19" y="56" width="10" height="8" rx="1.5" fill="#7a6248" />
+        </svg>
+        <svg class="bird b1" viewBox="0 0 18 8" aria-hidden="true">
+          <path d="M1 7 Q5 1 9 6 Q13 1 17 7" fill="none" stroke="#2c2a26" stroke-width="1.3" stroke-linecap="round" />
+        </svg>
+        <svg class="bird b2" viewBox="0 0 18 8" aria-hidden="true">
+          <path d="M1 7 Q5 1 9 6 Q13 1 17 7" fill="none" stroke="#2c2a26" stroke-width="1.3" stroke-linecap="round" />
+        </svg>
+        <svg class="plane" viewBox="0 0 36 22" aria-hidden="true">
+          <path d="M1 14 L35 1 L20 21 L15 13 Z M35 1 L15 13" fill="#f4efe4" stroke="#a59a85" stroke-width="0.8" />
+        </svg>
+      </div>
+
+      <!-- 內容層:觀測目標卡片 -->
+      <div class="layer layer-cards" data-depth="0.6">
+        <article class="card" style="--x: 31%; --y: 44%; --tilt: -2.5deg" data-mag="22.0">
+          <p class="card-kicker">OBSERVATION 01</p>
+          <h2>漣漪 RIPPLE</h2>
+          <p class="card-sub">一滴水落入湖面的開場</p>
+          <div class="card-detail">
+            <p>作品集的第一個封面:俯視的水滴與漣漪,WebGL 即時水面。</p>
+            <a href="https://kai012n.github.io/portfolio/" target="_blank" rel="noopener">前往觀測 →</a>
+          </div>
+        </article>
+
+        <article class="card" style="--x: 66%; --y: 38%; --tilt: 2deg" data-mag="18.5">
+          <p class="card-kicker">OBSERVATION 02</p>
+          <h2>關於我</h2>
+          <p class="card-sub">工業設計 × 程式碼</p>
+          <div class="card-detail">
+            <p>我是 Jason,工業設計出身,正在用程式碼把當年做不出來的視覺一個一個做出來。</p>
+          </div>
+        </article>
+
+        <article class="card" style="--x: 14%; --y: 70%; --tilt: 1.5deg" data-mag="25.0">
+          <p class="card-kicker">OBSERVATION 03</p>
+          <h2>更多目標</h2>
+          <p class="card-sub">觀測中,陸續出現</p>
+          <div class="card-detail">
+            <p>「最酷的專案」持續進行中,每完成一個,就會出現在這片天空。</p>
+          </div>
+        </article>
+
+        <article class="card" style="--x: 80%; --y: 72%; --tilt: -1.8deg" data-mag="20.0">
+          <p class="card-kicker">OBSERVATION 04</p>
+          <h2>與我聯繫</h2>
+          <p class="card-sub">看到了什麼有趣的,告訴我</p>
+          <div class="card-detail">
+            <p><a href="https://github.com/kai012N" target="_blank" rel="noopener">GitHub @kai012N →</a></p>
+          </div>
+        </article>
+      </div>
+
+      <!-- 前景:近處的雲絮,加強深度 -->
+      <div class="layer" data-depth="0.95">
+        <div class="cloud fg1"></div>
+        <div class="cloud fg2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 鏡筒:鏡緣暗角與十字線 -->
+  <div class="lens lens-left" aria-hidden="true"></div>
+  <div class="lens lens-right" aria-hidden="true">
+    <div class="reticle"></div>
+  </div>
+
+  <!-- HUD -->
+  <header class="wordmark">JASON · OBSERVATORY</header>
+  <footer class="hud">
+    <p class="mag" id="mag">×8.0</p>
+    <p class="hint" id="hint">移動視線探索 · 點擊目標拉近</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
